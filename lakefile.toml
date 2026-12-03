@@ -1,0 +1,11 @@
+name = "Erdos128SparseHalves"
+version = "1.0.0"
+defaultTargets = ["Erdos128"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.31.0"
+
+[[lean_lib]]
+name = "Erdos128"

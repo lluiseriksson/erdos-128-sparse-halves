@@ -1,0 +1,46 @@
+name: Lean 4 & Zero-Float Certificate CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run AST-audited zero-float N=7 & N=8 stdlib verifier
+        run: python3 verify/verify_zero_float.py
+
+      - name: Run independent Atlas, VF2, graphon soundness & bit-for-bit unlabeling audit
+        run: |
+          python3 -m pip install --quiet networkx
+          python3 verify/verify_cross_and_graphons.py
+
+      - name: Build Lean 4.31.0 project (with Mathlib cache)
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: true
+          build-args: ""
+
+      - name: Audit axioms and check zero sorry / zero native_decide
+        run: |
+          lake env lean CheckAxioms.lean | tee axioms.log
+          if grep -qE "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log; then
+            echo "Non-standard axiom detected!"
+            exit 1
+          fi
+          python3 -c "
+          import glob, re
+          for path in sorted(glob.glob('Erdos128/*.lean') + ['Erdos128.lean', 'CheckAxioms.lean']):
+              txt = open(path, encoding='utf-8').read()
+              txt = re.sub(r'/-.*?-/', '', txt, flags=re.S)
+              txt = re.sub(r'--.*', '', txt)
+              m = re.search(r'\b(sorry|admit|native_decide)\b', txt)
+              assert m is None, f'Forbidden token {m.group(0)} in {path}'
+          print('Zero sorry / admit / native_decide in code: PASS')
+          "
