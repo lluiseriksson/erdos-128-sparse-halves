@@ -45,6 +45,8 @@ def has_triangle(n, adj):
 
 def canon_graph(n, adj):
     degs = [sum(adj[i]) for i in range(n)]
+    if sum(degs) == 0:
+        return 0
     sigs = [(degs[i], tuple(sorted(degs[j] for j in range(n) if adj[i][j]))) for i in range(n)]
     by_sig = {}
     for v, s in enumerate(sigs):
@@ -178,7 +180,10 @@ def frac_dec(fr, digits=10):
     return f"{sign}{ip}.{fp:0{digits}d}"
 
 
-def verify_n7(cert_path):
+_N7_VALS_CACHE = {}
+
+
+def verify_n7(cert_path, return_all=False):
     with open(cert_path, "rb") as f:
         raw = f.read()
     sha = hashlib.sha256(raw).hexdigest()
@@ -297,6 +302,7 @@ def verify_n7(cert_path):
 
     max_val = None
     min_val = None
+    all_vals = []
     for h, A in enumerate(adjs7):
         # 1. Edge density term: alpha_rho * (p_K2 - 8*beta)
         e_ord = sum(A[i][j] for i in range(7) for j in range(7) if i != j)
@@ -444,16 +450,25 @@ def verify_n7(cert_path):
                                 v_acc += yv * (2 * ((1 - 2 * Av[z[0]]) + (1 - 2 * Av[z[1]])))
         val += v_acc / SCALE
 
+        all_vals.append(val)
         if max_val is None or val > max_val:
             max_val = val
         if min_val is None or val < min_val:
             min_val = val
 
     assert max_val < 0, f"N=7 FAILED: max_val = {max_val}"
-    print(f"  ALL 107 triangle-free 7-vertex graphs STRICTLY NEGATIVE! ({len(sos_specs)} SOS blocks, {total_sq} squares)")
-    print(f"  Exact max L(H) = -{frac_dec(-max_val, 10)} < 0  (min = {frac_dec(min_val, 6)}) -> PASS!")
-    print(f"  Exact rational eps = {-max_val}")
-    return max_val
+    if not return_all:
+        print(f"  ALL 107 triangle-free 7-vertex graphs STRICTLY NEGATIVE! ({len(sos_specs)} SOS blocks, {total_sq} squares)")
+        print(f"  Exact max L(H) = -{frac_dec(-max_val, 10)} < 0  (min = {frac_dec(min_val, 6)}) -> PASS!")
+        print(f"  Exact rational eps = {-max_val}")
+        return max_val
+    return all_vals
+
+
+def verify_n7_all_vals(cert_path):
+    if cert_path not in _N7_VALS_CACHE:
+        _N7_VALS_CACHE[cert_path] = verify_n7(cert_path, return_all=True)
+    return _N7_VALS_CACHE[cert_path]
 
 
 _N8_VALS_CACHE = {}
