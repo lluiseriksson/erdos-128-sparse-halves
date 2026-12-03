@@ -8,7 +8,7 @@
 > $$\frac{251}{10000}\,n^2 \;=\; 0.0251\,n^2$$
 > edges (and already $\le \frac{259}{10000}\,n^2 = 0.0259\,n^2$ at flag-algebra order $N = 7$).
 
-This improves Alexander Razborov's 2022 record $\beta(G) \le \frac{27}{1024} = 0.0263671875$ (*J. Graph Theory*, 2022, $N=8$ flag algebras) by **$\frac{811}{640000} = 0.0012671875$**, closing **$19.90\%$** ($\frac{811}{4075}$) of the entire remaining gap to Erdős's conjectured $\frac{1}{50} = 0.0200$.
+This improves Alexander Razborov's 2022 record $\beta(G) \le \frac{27}{1024} = 0.0263671875$ (*Sbornik: Mathematics* **213**(1):109–128, 2022; `arXiv:2104.09406v2`, $N=8$ flag algebras) by **$\frac{811}{640000} = 0.0012671875$**, closing **$19.90\%$** ($\frac{811}{4075}$) of the entire remaining gap to Erdős's conjectured $\frac{1}{50} = 0.0200$.
 
 ## Key Mathematical Discovery: The Universal Partition Theorem
 
